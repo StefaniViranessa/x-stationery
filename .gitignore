@@ -1,0 +1,17 @@
+# lingkungan python (server membuat ulang dari requirements.txt)
+.venv/
+__pycache__/
+*.pyc
+
+# kredensial basis data (di streamlit cloud diisi lewat settings -> secrets)
+.env
+.streamlit/secrets.toml
+
+# data penjualan mentah dan hasil olahan
+data/
+
+# dokumen pribadi penulis
+PANDUAN_DATABASE.md
+PENANGANAN_GALAT.md
+*.docx
+*.drawio.svg

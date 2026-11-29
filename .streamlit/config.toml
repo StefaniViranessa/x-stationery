@@ -1,0 +1,17 @@
+[theme]
+base = "light"
+primaryColor = "#2563EB"
+backgroundColor = "#F1F5F9"
+secondaryBackgroundColor = "#F8FAFC"
+textColor = "#0F172A"
+font = "sans serif"
+
+[server]
+# laporan shopee bisa berukuran besar (data mentah 13 bulan ~290 mb).
+maxUploadSize = 1024
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
