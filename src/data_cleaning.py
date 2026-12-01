@@ -43,11 +43,9 @@ STAGING_COLUMNS = [
 ]
 
 # nilai kosong: sel kosong, tanda "-", dan "nan"/"None"
-# (hasil pembacaan sel kosong sebagai teks)
 EMPTY_VALUES = ["", "-", "nan", "None"]
 
-# kode toko di depan nama produk ditulis tidak konsisten: [d], (d), {d}, [d}, {d}, [davis],
-# (davis), [ davis ], [idavis], -[d], ... pola menerima kurung siku, biasa, maupun kurawal.
+# kode toko di nama produk
 _OPENING_BRACKET = r"[\[\(\{]"
 _CLOSING_BRACKET = r"[\]\)\}\[]"
 _LEADING_SYMBOLS = r"^[\s\-_.*]*"
@@ -58,7 +56,6 @@ STORE_PREFIX_PATTERN = re.compile(
 )
 
 
-# pemeriksaan struktur berkas
 def read_columns(file_name: str, file_bytes: bytes) -> list:
     """membaca nama kolom berkas unggahan tanpa memuat seluruh isinya."""
     buffer = io.BytesIO(file_bytes)
@@ -93,7 +90,6 @@ def missing_columns(columns) -> list:
     return missing
 
 
-# fungsi transformasi
 def parse_currency_series(values: pd.Series) -> pd.Series:
     """'15.000' -> 15000: menghapus pemisah ribuan lalu mengubah teks menjadi angka."""
     text = values.astype(str).str.strip()
@@ -118,8 +114,7 @@ def clean_text_series(values: pd.Series, fill_value: Optional[str] = None) -> pd
 def standardize_product_name(name: str) -> str:
     """
     menghapus kode toko, mengganti spasi ganda menjadi satu, trim, lalu title case.
-    contoh lampiran 5: '(D) PENSIL CASE MAGNET KT-9805 [PCS]'
-    -> 'Pensil Case Magnet Kt-9805 [Pcs]'.
+    contoh: '(D) PENSIL CASE MAGNET KT-9805 [PCS]' -> 'Pensil Case Magnet Kt-9805 [Pcs]'.
     """
     text = STORE_PREFIX_PATTERN.sub("", str(name))
     text = re.sub(r"\s+", " ", text)
@@ -128,7 +123,7 @@ def standardize_product_name(name: str) -> str:
 
 
 def standardize_name_series(values: pd.Series, fill_value: Optional[str] = None) -> pd.Series:
-    """versi kolom dari standardize_product_name (diproses per nama unik agar cepat)."""
+    """versi kolom dari standardize_product_name."""
     text = clean_text_series(values)
 
     standardized_names = {}
@@ -144,11 +139,13 @@ def standardize_name_series(values: pd.Series, fill_value: Optional[str] = None)
     return result
 
 
+# mengubah teks menjadi kode pendek yang tetap
 def _short_hash(text: str, length: int) -> str:
     hashed_text = hashlib.md5(text.encode("utf-8")).hexdigest()
     return hashed_text[:length].upper()
 
 
+# membentuk ID produk induk dan ID variasi sendiri
 def build_product_ids(
     product_names: pd.Series,
     variation_names: pd.Series,
@@ -174,7 +171,6 @@ def build_product_ids(
     return product_ids, variation_ids
 
 
-# pipeline transformasi
 def read_raw_file(path) -> pd.DataFrame:
     """membaca laporan penjualan mentah (.csv atau .xlsx) sebagai teks."""
     path = str(path)

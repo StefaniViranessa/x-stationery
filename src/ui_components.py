@@ -117,7 +117,9 @@ footer {
 [data-testid="stHorizontalBlock"] { gap: 20px; }
 .stHtml, [data-testid="stHtml"] { width: 100%; }
 
+/* -------------------------------------- */
 /* ---------- kontainer bagian ---------- */
+
 .st-key-section_abc, .st-key-section_segment, .st-key-section_cross {
   background: #FFFFFF;
 }
@@ -131,7 +133,9 @@ footer {
   display: block;
 }
 
+/* ----------------------------- */
 /* ---------- top bar ---------- */
+
 .st-key-top_bar {
   background: #FFFFFF;
   border: 1px solid var(--dashboard-border);
@@ -208,14 +212,44 @@ footer {
   border-color: var(--dashboard-blue);
 }
 
+/* ------------------------- */
 /* ---------- kpi ---------- */
+
+/*
+satu grid untuk kelima kartu. tiap kartu memakai subgrid empat baris
+(judul, angka, keterangan, target), sehingga tinggi baris yang sama
+disamakan antarkartu: area keterangan dan garis target selalu sejajar.
+*/
+.dashboard-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto);
+  column-gap: 1rem;
+  row-gap: 0;
+}
 .dashboard-kpi {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: 0;
   background: #fff;
   border: 1px solid var(--dashboard-border);
   border-radius: 8px;
   padding: 13px 18px 12px;
   min-height: 90px;
   box-sizing: border-box;
+}
+/* layar sempit: kartu bertumpuk satu kolom, tiap kartu mengatur tingginya sendiri */
+@media (max-width: 640px) {
+  .dashboard-kpi-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    row-gap: 1rem;
+  }
+  .dashboard-kpi {
+    grid-row: auto;
+    grid-template-rows: auto auto 1fr auto;
+  }
 }
 .dashboard-kpi-label {
   font-size: 11px;
@@ -251,7 +285,8 @@ footer {
   line-height: 16px;
   font-weight: 500;
   color: var(--dashboard-muted-secondary);
-  margin-top: 2px;
+  /* teks keterangan di tengah tinggi area keterangan */
+  padding: 6px 0;
 }
 .dashboard-dot {
   width: 7px;
@@ -261,22 +296,27 @@ footer {
   display: inline-block;
   flex: 0 0 7px;
 }
+/* baris target: bagian yang tidak muat turun ke baris berikutnya */
 .dashboard-kpi-target {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
   font-size: 11px;
   line-height: 16px;
   font-weight: 600;
-  margin-top: 6px;
   padding-top: 6px;
   border-top: 1px solid #F1F5F9;
+}
+.dashboard-kpi-target .dashboard-dot {
+  margin-top: 4.5px;
+}
+.dashboard-kpi-target-part {
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
+/* ------------------------------------ */
 /* ---------- portofolio abc ---------- */
+
 .dashboard-class-list {
   display: flex;
   flex-direction: column;
@@ -336,7 +376,9 @@ footer {
   white-space: nowrap;
 }
 
+/* -------------------------------- */
 /* ---------- segmentasi ---------- */
+
 .dashboard-segment-list {
   display: flex;
   flex-direction: column;
@@ -466,7 +508,9 @@ footer {
   color: #15803D;
 }
 
+/* ------------------------------------- */
 /* ---------- analisis silang ---------- */
+
 /* proporsi belanja dan top 5 dibuat setinggi kolom tertinggi */
 .st-key-section_cross [data-testid="stLayoutWrapper"]:has(> .st-key-section_share),
 .st-key-section_cross [data-testid="stLayoutWrapper"]:has(> .st-key-top5_card) {
@@ -519,7 +563,9 @@ footer {
   font-size: 10px;
 }
 
+/* --------------------------- */
 /* ---------- top 5 ---------- */
+
 .st-key-top5_card {
   background: #FFFFFF;
   border: 1px solid var(--dashboard-border);
@@ -671,19 +717,22 @@ def kpi_target_html(target: dict, target_text: str) -> str:
     """
     if target["status"] is None:
         color = "#94A3B8"
-        text = f"Target {target_text} per bulan"
+        parts = [f"Target {target_text}", "per bulan"]
     else:
         color = KPI_STATUS_COLOR[target["status"]]
         percentage = format_percentage(target["percentage"], 0)
         status_label = KPI_STATUS_LABEL[target["status"]]
-        text = f"Target {target_text} · {percentage} · {status_label}"
+        parts = [f"Target {target_text} ·", f"{percentage} ·", status_label]
 
-    safe_text = escape(text)
+    # tiap bagian tidak dipotong; bagian yang tidak muat pindah ke baris berikutnya
+    part_html = " ".join(
+        f'<span class="dashboard-kpi-target-part">{escape(part)}</span>'
+        for part in parts
+    )
     return (
-        f'<div class="dashboard-kpi-target" style="color:{color}" '
-        f'title="{safe_text}">'
+        f'<div class="dashboard-kpi-target" style="color:{color}">'
         f'<span class="dashboard-dot" style="background:{color}"></span>'
-        f'{safe_text}'
+        f'<span>{part_html}</span>'
         f'</div>'
     )
 
@@ -696,13 +745,17 @@ def kpi_card_html(
     target_html: str = "",
 ) -> str:
     unit_html = ""
+    full_value = value
     if unit:
         unit_html = f' <span class="dashboard-kpi-unit">{escape(unit)}</span>'
+        full_value = f"{value} {unit}"
 
+    # title menampilkan angka lengkap saat kursor diarahkan ke angka yang terpotong
     return (
         f'<div class="dashboard-kpi">'
-        f'<div class="dashboard-kpi-label">{escape(label)}</div>'
-        f'<div class="dashboard-kpi-value">{escape(value)}{unit_html}</div>'
+        f'<div class="dashboard-kpi-label" title="{escape(label)}">{escape(label)}</div>'
+        f'<div class="dashboard-kpi-value" title="{escape(full_value)}">'
+        f'{escape(value)}{unit_html}</div>'
         f'<div class="dashboard-kpi-footer">'
         f'<span class="dashboard-dot"></span>{escape(footer)}'
         f'</div>'
@@ -722,7 +775,7 @@ def render_kpis(kpi: dict, start: date, end: date) -> None:
 
     cards = [
         (
-            "Total Pendapatan (Revenue)",
+            "Total Pendapatan",
             format_rupiah(kpi["revenue"]),
             "",
             f"Periode {start:%d/%m/%Y} – {end:%d/%m/%Y}",
@@ -743,7 +796,7 @@ def render_kpis(kpi: dict, start: date, end: date) -> None:
             kpi_target_html(targets["customers"], customers_target),
         ),
         (
-            "Rata-rata Nilai Pesanan (AOV)",
+            "Rata-rata Nilai Pesanan",
             format_rupiah(kpi["aov"]),
             "/pesanan",
             "Total pendapatan ÷ total pesanan",
@@ -758,8 +811,8 @@ def render_kpis(kpi: dict, start: date, end: date) -> None:
         ),
     ]
 
-    for column, card in zip(st.columns(5), cards):
-        column.html(kpi_card_html(*card))
+    card_html = "".join(kpi_card_html(*card) for card in cards)
+    st.html(f'<div class="dashboard-kpi-row">{card_html}</div>')
 
 
 # portofolio produk (abc)
