@@ -13,5 +13,6 @@ data/
 # dokumen pribadi penulis
 PANDUAN_DATABASE.md
 PENANGANAN_GALAT.md
+MENGOSONGKAN_DATABASE.md
 *.docx
 *.drawio.svg
