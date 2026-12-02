@@ -8,10 +8,9 @@ from src.db_connection import query_dataframe
 ABC_CLASSES = ["A", "B", "C"]
 UNIDENTIFIED_SEGMENT = "Tanpa Identitas"
 
-# integrasi data: setiap baris fakta digabung dengan kelas abc (dim_product) dan
-# segmen pelanggan (dim_customer), lalu disaring sesuai rentang tanggal (dim_date).
-# pengelompokan memakai segment_name apa adanya (pesanan tanpa identitas sudah
-# berlabel "Tanpa Identitas"); kode segmen diambil di python.
+# integrasi data: setiap baris fakta digabung dengan dim_product, dim_customer
+# lalu disaring sesuai rentang tanggal (dim_date).
+# pengelompokan memakai segment_name apa adanya; kode segmen diambil di python.
 BASE_SQL = """
 FROM fact_sales
 JOIN dim_date
@@ -34,7 +33,7 @@ SELECT
 GROUP BY 1, 2
 """
 
-# peringkat produk induk per segmen; hanya peringkat 1 s.d. top_count yang diambil
+# peringkat produk induk per segmen 
 _TOP_PRODUCTS_QUERY = f"""
 SELECT segment, product_id, product, abc_class, revenue, quantity
 FROM (
@@ -148,7 +147,7 @@ def query_top_products(
     result["revenue"] = result["revenue"].astype(float)
     result["quantity"] = result["quantity"].astype(int)
 
-    # satu tabel per segmen, misalnya {"S1": tabel 5 produk, "S2": ...}
+    # satu tabel per segmen 
     top_products = {}
     for code in codes:
         segment_rows = result.loc[result["segment"] == code]

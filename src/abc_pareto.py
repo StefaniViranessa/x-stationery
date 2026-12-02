@@ -17,10 +17,8 @@ def assign_abc_class(cumulative_percentage: pd.Series) -> pd.Series:
 
 def calculate_abc_pareto(transactions: pd.DataFrame) -> pd.DataFrame:
     """
-    input : data transaksi (Product_ID, Product_Name_Clean, Item_Revenue,
-            Quantity_Clean).
-    output: satu baris per produk induk beserta pendapatan, persentase
-            kumulatif, dan ABC_Class.
+    input : data transaksi (Product_ID, Product_Name_Clean, Item_Revenue, Quantity_Clean).
+    output: satu baris per produk induk (pendapatan, persentase kumulatif, dan ABC_Class).
     """
     total_revenue = transactions["Item_Revenue"].sum()
 

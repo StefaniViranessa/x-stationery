@@ -93,8 +93,8 @@ def missing_columns(columns) -> list:
 def parse_currency_series(values: pd.Series) -> pd.Series:
     """'15.000' -> 15000: menghapus pemisah ribuan lalu mengubah teks menjadi angka."""
     text = values.astype(str).str.strip()
-    text = text.str.replace(".", "", regex=False)   # hapus titik pemisah ribuan
-    text = text.str.replace(",", ".", regex=False)  # koma desimal menjadi titik
+    text = text.str.replace(".", "", regex=False) # hapus titik pemisah ribuan
+    text = text.str.replace(",", ".", regex=False) # koma desimal menjadi titik
 
     numbers = pd.to_numeric(text, errors="coerce")
     return numbers.fillna(0)
@@ -152,8 +152,7 @@ def build_product_ids(
 ) -> Tuple[pd.Series, pd.Series]:
     """
     Product_ID dari nama produk induk baku, Variation_ID dari Product_ID + nama variasi baku.
-    nama diringkas dengan hash MD5 agar muat di varchar(50) (tabel 2.7) dan selalu sama
-    untuk nama yang sama setiap kali data diperbarui.
+    nama diringkas dengan hash MD5 agar muat di varchar(50) dan selalu sama.
     contoh: Product_ID 'P1D63D2C28FD1', Variation_ID 'P1D63D2C28FD1-V0FBBCEAD'.
     """
     product_codes = {}
@@ -210,7 +209,7 @@ def transform(raw_data: pd.DataFrame) -> pd.DataFrame:
     data["Is_Unidentified"] = username.isna()
     data["Customer_ID"] = np.where(data["Is_Unidentified"], pseudo_id, username)
 
-    # kuantitas bersih = kuantitas pesanan - kuantitas retur (persamaan 2.6)
+    # kuantitas bersih = kuantitas pesanan - kuantitas retur
     ordered_quantity = pd.to_numeric(data["Jumlah"], errors="coerce").fillna(0)
     returned_quantity = pd.to_numeric(data["Returned quantity"], errors="coerce").fillna(0)
     net_quantity = ordered_quantity - returned_quantity
@@ -222,8 +221,7 @@ def transform(raw_data: pd.DataFrame) -> pd.DataFrame:
     data["Harga Setelah Diskon"] = unit_price.astype("int64")
     data["Item_Revenue"] = data["Harga Setelah Diskon"] * data["Quantity_Clean"]
 
-    # waktu pesanan; iso8601 menerima '2025-06-02 15:37' (csv)
-    # maupun '2025-06-02 15:37:00' (xlsx dibaca sebagai teks)
+    # iso8601 menerima '2025-06-02 15:37' atau '2025-06-02 15:37:00'
     order_time = pd.to_datetime(
         data["Waktu Pesanan Dibuat"],
         format="ISO8601",

@@ -11,7 +11,7 @@ from src.data_cleaning import clean_shopee_dataset
 from src.db_connection import get_engine
 from src.rfm_kmeans import calculate_rfm_kmeans
 
-# data staging hasil transformasi 
+# membuat tabel semenrara staging_transactions di PostgreSQL 
 _STAGING_TABLE_DEFINITION = """
     CREATE TEMP TABLE staging_transactions (
         order_no        VARCHAR(50),
@@ -29,14 +29,14 @@ _STAGING_TABLE_DEFINITION = """
     ) ON COMMIT DROP
 """
 
-# seluruh nomor pesanan pada berkas unggahan (semua status pesanan)
+# tabel sementara berisi seluruh nomor pesanan pada berkas unggahan (semua status pesanan)
 _STAGING_ORDERS_TABLE_DEFINITION = """
     CREATE TEMP TABLE staging_orders (
         order_no VARCHAR(50) PRIMARY KEY
     ) ON COMMIT DROP
 """
 
-# nama kolom data staging -> nama kolom tabel sementara
+# penerjemah nama kolom data staging -> nama kolom tabel sementara
 _STAGING_COLUMN_MAPPING = {
     "No. Pesanan": "order_no",
     "Waktu Pesanan Dibuat": "order_time",
@@ -52,7 +52,7 @@ _STAGING_COLUMN_MAPPING = {
     "Item_Revenue": "item_revenue",
 }
 
-# tanggal, pelanggan, dan variasi produk baru dimasukkan ke tabel dimensi
+# masukin tanggal, pelanggan, dan variasi produk baru ke tabel dimensi
 _LOAD_DIMENSIONS = [
     """
     INSERT INTO dim_date (transaction_date)
@@ -93,7 +93,7 @@ _DELETE_FACTS = """
     WHERE order_no IN (SELECT order_no FROM staging_orders)
 """
 
-# baris fakta baru dengan surrogate key dari ketiga dimensi
+# memuat baris fakta baru dengan surrogate key dari ketiga dimensi
 _LOAD_FACTS = """
     INSERT INTO fact_sales (
         customer_sk, product_sk, date_sk, order_no, quantity, unit_price, item_revenue
@@ -115,7 +115,7 @@ _LOAD_FACTS = """
         ON dim_date.transaction_date = staging_transactions.order_time::date
 """
 
-# pelanggan dan variasi produk yang tidak lagi memiliki transaksi dihapus agar labelnya tidak usang
+# hapus pelanggan dan variasi produk yang tidak memiliki transaksi di fact_sales
 _DELETE_ORPHAN_DIMENSIONS = [
     """
     DELETE FROM dim_customer
@@ -137,7 +137,8 @@ _DELETE_ORPHAN_DIMENSIONS = [
 
 _COUNT_FACTS = "SELECT COUNT(*) FROM fact_sales"
 
-# seluruh transaksi pada data mart dengan nama kolom yang dipakai abc_pareto dan rfm_kmeans
+# baca seluruh transaksi pada data mart (semua periode) dengan
+# menggabungkan fact_sales dan ketiga dimensinya
 _ALL_TRANSACTIONS_QUERY = """
     SELECT
         fact_sales.order_no             AS "No. Pesanan",
@@ -275,7 +276,7 @@ def _load(
     for sql in _LOAD_DIMENSIONS:
         connection.execute(text(sql))
 
-    # hapus fakta lama dari nomor pesanan pada berkas, lalu muat fakta baru (pesanan "Selesai")
+    # hapus fakta lama dari nomor pesanan pada berkas, lalu muat fakta baru 
     deleted_fact_rows = connection.execute(text(_DELETE_FACTS)).rowcount
     loaded_fact_rows = connection.execute(text(_LOAD_FACTS)).rowcount
 
@@ -311,8 +312,7 @@ def load_to_datamart(
 
 
 if __name__ == "__main__":
-    # jalankan dari folder project: python -m src.data_loader
-    # membaca laporan mentah di data/00_raw/ agar pesanan yang dibatalkan
-    # atau diretur ikut diperbarui
+    # cara jalanin dari folder project: python -m src.data_loader
+    # baca data mentah di data/00_raw/ agar pesanan yang dibatalkan atau diretur diperbarui
 
     print(load_to_datamart(*clean_shopee_dataset()))

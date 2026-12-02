@@ -34,10 +34,10 @@ XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 TOP_BAR_WIDTHS = [4.2, 0.75, 2.2, 1.25, 1.35]
 
 
-# data seluruh periode: rentang tanggal data dan profil segmen (dimuat sekali, disimpan di cache)
+# data seluruh periode
 @st.cache_resource(show_spinner="Memuat data dari data mart...")
 def get_metadata() -> tuple:
-    # kueri sql: query_date_bounds dan query_rfm (src/dashboard_data.py)
+    # kueri sql
     date_bounds = dashboard_data.query_date_bounds()
     rfm = dashboard_data.query_rfm()
 
@@ -59,9 +59,7 @@ def notify(message: str) -> None:
 # (hasil kueri disimpan di cache per rentang tanggal)
 @st.cache_data(show_spinner="Menghitung data sesuai rentang tanggal...")
 def summarize(start: date, end: date) -> dict:
-    # kueri sql: query_kpis, query_abc_summary, query_segment_summary
-    # (src/dashboard_data.py)
-    # query_crosstab, query_top_products (src/cross_analysis.py)
+    # kueri sql
     revenue_crosstab, quantity_crosstab = cross_analysis.query_crosstab(
         start,
         end,
@@ -88,8 +86,7 @@ def summarize(start: date, end: date) -> dict:
 
 @st.cache_data(show_spinner=False)
 def export_report(start: date, end: date) -> bytes:
-    # kueri sql: summarize (lihat di atas) dan query_product_table
-    #            (src/dashboard_data.py)
+    # kueri sql
     summary = summarize(start, end)
     product_table = dashboard_data.query_product_table(start, end)
 
@@ -230,7 +227,7 @@ def variation_dialog(
     start: date,
     end: date,
 ) -> None:
-    # kueri sql: query_variation_detail (src/cross_analysis.py)
+    # kueri sql
     try:
         detail = cross_analysis.query_variation_detail(
             start,
@@ -316,8 +313,7 @@ with st.container(key="top_bar"):
     if import_column.button("Import Data", icon=":material/upload:", width="stretch"):
         import_dialog()
 
-    # laporan disiapkan lebih dulu; bila gagal, tombol export dinonaktifkan
-    # dan pemberitahuan ditampilkan
+    # laporan disiapkan lebih dulu. bila gagal, tombol export dinonaktifkan
     report = None
     export_failed = False
     if not is_empty:

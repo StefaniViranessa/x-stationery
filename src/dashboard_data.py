@@ -35,10 +35,6 @@ KPI_STATUS_LABEL = {
 # urutan kpi pada lembar ringkasan kpi di ekspor laporan
 KPI_KEYS = ["revenue", "orders", "customers", "aov", "units"]
 
-# seluruh nilai dashboard dihitung melalui kueri ke data mart sesuai rentang tanggal
-# (filter pada dim_date). label kelas abc (dim_product) dan segmen (dim_customer)
-# ditetapkan dari seluruh periode data.
-
 # tanggal transaksi pertama dan terakhir pada data mart
 _DATE_BOUNDS_QUERY = """
 SELECT
@@ -163,8 +159,7 @@ def query_date_bounds() -> tuple[date, date] | None:
 
 def query_rfm() -> pd.DataFrame:
     """
-    nilai rfm dan segmen per pelanggan teridentifikasi dari dim_customer
-    (seluruh periode).
+    nilai rfm dan segmen per pelanggan teridentifikasi dari dim_customer (seluruh periode).
     """
     rfm = query_dataframe(_RFM_QUERY)
     rfm["Monetary"] = rfm["Monetary"].astype(float)
@@ -432,7 +427,7 @@ def format_rupiah_short(value: float) -> str:
     return f"Rp {number}"
 
 
-# ekspor laporan (.xlsx): satu fungsi bantu untuk setiap lembar kerja
+# ekspor laporan 
 def _kpi_sheet(kpi: dict, start: date, end: date) -> pd.DataFrame:
     """lembar ringkasan kpi beserta batas bawah, target, capaian, dan status."""
     # capaian dan status target hanya diisi bila rentang tepat satu bulan kalender

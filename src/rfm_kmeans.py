@@ -24,10 +24,7 @@ SILHOUETTE_REPEATS = 10
 
 RFM_FEATURES = ["Recency_Days", "Frequency", "Monetary"]
 
-# kamus nama segmen: pola (recency, frequency, monetary) terhadap rata-rata
-# seluruh pelanggan. "+" berarti lebih baik dari rata-rata (recency lebih kecil,
-# frequency & monetary lebih besar). satu nama mewakili satu strategi promosi,
-# sehingga beberapa pola dapat berbagi nama.
+# kamus nama segmen
 SEGMENT_NAME_DICTIONARY = {
     ("+", "+", "+"): "Pelanggan Setia Aktif",
     ("+", "+", "-"): "Pelanggan Setia Aktif",
@@ -73,8 +70,8 @@ def compute_rfm(transactions: pd.DataFrame) -> pd.DataFrame:
 
 
 def scale_features(rfm: pd.DataFrame) -> Tuple[np.ndarray, StandardScaler]:
-    """transformasi ln(x + 1) lalu standardisasi z-score."""
-    # transformasi logaritmik untuk mengurangi kemencengan distribusi
+
+    # transformasi logaritmik 
     log_features = np.log1p(rfm[RFM_FEATURES])
 
     # standardisasi z-score
@@ -88,8 +85,7 @@ def evaluate_optimal_k(
     k_range: range = K_RANGE,
 ) -> pd.DataFrame:
     """
-    sse (elbow method) dan koefisien silhouette (rata-rata, minimum, maksimum
-    dari beberapa sampel) per k.
+    sse (elbow method) dan koefisien silhouette per k.
     """
     rows = []
     for k in k_range:
