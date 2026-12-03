@@ -955,8 +955,8 @@ def render_abc(abc: pd.DataFrame) -> None:
     with st.container(border=True, key="section_abc"):
         _section_title(
             "1. Portofolio Produk (ABC Pareto Analysis)",
-            "Klasifikasi produk induk berdasarkan kontribusi pendapatan "
-            "(kumulatif ≤80% kelas A, 80–95% kelas B, >95% kelas C)",
+            "Kelas A: produk dengan pendapatan terbesar yang menyumbang 80% pertama. "
+            "Kelas B: penyumbang 15% berikutnya. Kelas C: penyumbang 5% sisanya.",
         )
         list_column, chart_column = st.columns([1, 1.5], gap="large")
         list_column.html(_abc_class_list_html(abc))
@@ -1171,13 +1171,15 @@ def render_segments(
     with st.container(border=True, key="section_segment"):
         _section_title(
             "2. Segmentasi Pelanggan (RFM + K-Means)",
-            f"Distribusi {len(codes)} klaster pelanggan berdasarkan pola belanja",
+            f"Pelanggan dikelompokkan menjadi {len(codes)} segmen berdasarkan kapan "
+            "terakhir belanja, seberapa sering, dan berapa besar belanjanya",
         )
         list_column, chart_column = st.columns([1.3, 1], gap="large")
         list_column.html(_segment_list_html(segment_summary, codes, profiles))
         list_column.caption(
+            "R = hari sejak belanja terakhir, F = jumlah pesanan, M = total belanja. "
             "↑ / ↓ = lebih baik / lebih buruk dari rata-rata seluruh pelanggan. "
-            "Profil R, F, M dihitung dari seluruh periode data."
+            "Nilai dihitung dari seluruh periode data."
         )
         with chart_column:
             st.markdown("**Komposisi Pelanggan vs Pendapatan**")
@@ -1445,8 +1447,8 @@ def _render_spending_share(
         )
         st.html(share_html)
         st.caption(
-            "Alokasi 100% dihitung dari total pendapatan "
-            "tiap segmen pelanggan teridentifikasi."
+            "Setiap batang adalah 100% belanja satu segmen, "
+            "dibagi ke produk kelas A, B, dan C."
         )
 
 
